@@ -1,0 +1,283 @@
+"""
+Core GraphQL implementation to query watchdog backend service
+"""
+import requests
+from core.logger import Logger
+from core.exceptions import (
+    InternalServerErrorException,
+    GraphQLQueryException,
+    NoChatContextExistsException,
+    UsernameAlreadyExistsException,
+)
+
+WATCHDOG_GRAPHQL_URL = "http://66.175.221.177:30000/graphql"
+
+
+class GraphQLClient:
+    """
+        GraphQL Client to query the watchdog backend service
+    """
+    logger: Logger = Logger().logger().getLogger('GraphQLClient')
+
+    def __init__(self, url=WATCHDOG_GRAPHQL_URL):
+        self.url = url
+
+    def make_query(self, query, variables):
+        """
+        Make query response
+        """
+        GraphQLClient.logger.info(
+            "query=%s,variables=%s", query, variables)
+        request = requests.post(
+            self.url, json={"query": query, "variables": variables}, timeout=600)
+        err = None
+        if request.status_code == 200:
+            if "errors" in request.json().keys():
+                err = request.json()["errors"]
+        else:
+            raise GraphQLQueryException(request.status_code, query)
+
+        return request.json()["data"], err
+
+
+class GraphQLService:
+    """
+        GraphQL service wrapper to query the watchdog backend service
+    """
+
+    logger: Logger = Logger().logger().getLogger('GraphqlService')
+
+    def __init__(self, graphql_client: GraphQLClient = GraphQLClient()) -> None:
+        self.graphql_client = graphql_client
+
+    def get_context_by_chatid(self, chat_id: str) -> dict:
+        """
+        Get context by chatId
+
+        Args:
+            chat_id (str): Unique id of the chat window
+
+        Raises:
+            InternalServerErrorException: InternalServerError
+
+        Returns:
+            dict: Context details of present chat window
+        """
+
+        context = None
+        query = """
+        query CheckContext($name: String, $value: String) {
+          contexts(filter: {fieldName: $name, fieldValue: $value }) {
+            chatId
+            user {
+              userName
+              userId
+            }
+            account {
+              name
+              accountId
+            }
+          }
+        }
+        """
+        variables = {
+            "name": "chatId",
+            "value": chat_id
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+
+        if err is not None:
+            raise InternalServerErrorException(err)
+
+        if res is not None and len(res["contexts"]) > 0:
+            context = {
+                "userName": res["contexts"][0]["user"]["userName"],
+                "userId": res["contexts"][0]["user"]["userId"],
+                "accountName": res["contexts"][0]["account"]["name"],
+                "accountId": res["contexts"][0]["account"]["accountId"]
+            }
+
+        return context
+
+    def create_context(self, chat_id: str, bot_id: str, user_id: str, account_id: str) -> dict:
+        """
+        Create new context
+
+        Args:
+            chat_id (str): Unique id of the chat window
+            bot_id (str): Unique id of the bot which is serving the conversation
+            user_id (str): Unique name of the user
+            account_id (str): Unique id of the account which currently selected
+
+        Raises:
+            InternalServerErrorException: InternalServerError
+
+        Returns:
+            dict: Details of the newly created context
+        """
+
+        query = """
+        mutation CreateContext($chatId: String!, $botId: ID!, $userId: ID!, $accountId: ID!) {
+            createContext(context: {chatId: $chatId, botId: $botId, userId: $userId, accountId: $accountId}) {
+                chatId
+            }
+        }
+        """
+        variables = {
+            "chatId": chat_id,
+            "botId": bot_id,
+            "userId": user_id,
+            "accountId": account_id
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+
+        if err is not None:
+            raise InternalServerErrorException(err)
+
+        return res["createContext"]
+
+    def delete_context(self, chat_id: str) -> dict:
+        """
+        Delete context for a chatId
+
+        Args:
+            chat_id (str): Unique id of the chat window
+
+        Raises:
+            NoChatContextExistsException: No context exixts for the given chatId
+            InternalServerErrorException: InternalServerError
+
+        Returns:
+            dict: Status Response for deleted context
+        """
+
+        query = """
+        mutation DeleteContext($chatId: ID) {
+            deleteContext(chatId: $chatId)
+        }
+        """
+        variables = {
+            "chatId": chat_id,
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+
+        if err is not None:
+            if err[0]["extensions"]["classification"] == 'NOT_FOUND':
+                raise NoChatContextExistsException(err[0]["message"])
+
+            raise InternalServerErrorException(err)
+
+        return res["deleteContext"]
+
+    def create_user(self, bot_id: str, user_name: str) -> dict:
+        """
+        Create new user
+
+        Args:
+            bot_id (str): Bot Id using which user is getting created
+            user_name (str)
+
+        Raises:
+            UsernameAlreadyExistsException: Duplicate user creation error
+            InternalServerErrorException: InternalServerError
+
+        Returns:
+            dict: user details of newly created user
+        """
+
+        query = """
+        mutation CreateUser($id: ID, $name: String) {
+            createUser(user: {botId: $id, userName: $name}) {
+            userId
+            userName
+            }
+        }
+        """
+        variables = {
+            "id": bot_id,
+            "name": user_name
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+
+        if err is not None:
+            if "duplicate key value violates unique constraint" in err[0]["message"]:
+                err_msg = err[0]["message"]
+                raise UsernameAlreadyExistsException(err_msg)
+
+            raise InternalServerErrorException(err)
+
+        return res["createUser"]
+
+    def get_user_accounts(self, user_name: str) -> list:
+        """
+        Get user accounts by userName
+
+        Args:
+            user_name (str)
+
+        Raises:
+            InternalServerErrorException: InternalServerError
+
+        Returns:
+            list: List of accounts associated with user_name
+        """
+
+        accounts = None
+        query = """
+        query GetUsers($filterName: String, $filterValue: String) {
+            users(filter: {fieldName: $filterName, fieldValue: $filterValue}) {
+            accounts {
+                name
+                accountId
+            }
+            }
+        }
+        """
+        variables = {
+            "filterName": "userName",
+            "filterValue": user_name
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+        if len(res["users"]) > 0:
+            accounts = res["users"][0]["accounts"]
+
+        if err is not None:
+            raise InternalServerErrorException(err)
+
+        return accounts
+
+    def get_user(self, user_name: str) -> dict:
+        """
+        Get User details
+
+        Args:
+            user_name (str)
+
+        Raises:
+            InternalServerErrorException: InternalServerError
+
+        Returns:
+            dict: user details
+        """
+
+        user = None
+        query = """
+        query GetUsers($filterName: String, $filterValue: String) {
+            users(filter: {fieldName: $filterName, fieldValue: $filterValue}) {
+                userId
+                userName
+            }
+        }
+        """
+        variables = {
+            "filterName": "userName",
+            "filterValue": user_name
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+        if len(res["users"]) > 0:
+            user = res["users"][0]
+
+        if err is not None:
+            raise InternalServerErrorException(err)
+
+        return user

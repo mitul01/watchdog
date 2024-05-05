@@ -92,3 +92,5 @@ ENV/
 # IDE
 .idea/*
 */.idea/*
+.vscode/*
+*/.vcsode/*
