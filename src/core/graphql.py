@@ -22,6 +22,12 @@ class GraphQLClient:
     def __init__(self, url=WATCHDOG_GRAPHQL_URL):
         self.url = url
 
+    def get_base_url(self):
+        """
+        Get base client url
+        """
+        return self.url
+
     def make_query(self, query, variables):
         """
         Make query response

@@ -3,8 +3,9 @@ This file contains all the bot prompts used while interacting with the user
 for tracking the expenses.
 """
 
+from enum import Enum
 
-class BotPrompt:
+class BotPrompt(Enum):
     """
     Bot Class contains all the Bot Prompts.
     """

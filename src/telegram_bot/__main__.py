@@ -24,9 +24,9 @@ def main() -> None:
             extra={"markup": True}
         )
         # Create Application with Bot Token
-        logger.info(Constant().BOT_AUTHORIZATION_TOKEN)
+        logger.info(Constant.BOT_AUTHORIZATION_TOKEN.value)
         application = Application.builder().token(
-            Constant().BOT_AUTHORIZATION_TOKEN).build()
+            Constant.BOT_AUTHORIZATION_TOKEN.value).build()
         logger.info("[bold italic green]Registering Handlers..."
                     "[/bold italic green]", extra={"markup": True})
 

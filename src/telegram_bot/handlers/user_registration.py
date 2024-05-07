@@ -43,13 +43,14 @@ class UserRegistration:
                 logger.info("User %s logged in to account %s",
                             user_name, account_name)
                 await update.message.reply_text(
-                    BotPrompt.USER_ALREADY_REGISTERED.format(
+                    BotPrompt.USER_ALREADY_REGISTERED.value.format(
                         user_name, account_name),
                     parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
                 )
             else:
                 await update.message.reply_text(
-                    BotPrompt.BOT_GREETINGS, parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
+                    BotPrompt.BOT_GREETINGS.value,
+                    parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
                 )
         except (InternalServerErrorException,GraphQLQueryException) as e:
             logger.error(e)
@@ -78,13 +79,13 @@ class UserRegistration:
 
             if user_name is not None and user_name == input_user_name:
                 await update.message.reply_text(
-                    BotPrompt.USER_ALREADY_REGISTERED.format(
+                    BotPrompt.USER_ALREADY_REGISTERED.value.format(
                         user_name, account_name),
                     parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
                 )
             elif user_name is not None and user_name != input_user_name:
                 await update.message.reply_text(
-                    BotPrompt.USER_CONTEXT_PRESENT.format(user_name),
+                    BotPrompt.USER_CONTEXT_PRESENT.value.format(user_name),
                     parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
                 )
             elif user_name is None:
@@ -97,7 +98,7 @@ class UserRegistration:
                 if user is None:
                     # Add user to the database
                     user = cls.graphql_service.create_user(
-                        Constant().BOT_ID, input_user_name)
+                        Constant.BOT_ID.value, input_user_name)
 
                 # Get personal account details
                 accounts = cls.graphql_service.get_user_accounts(
@@ -107,10 +108,11 @@ class UserRegistration:
 
                 # Create Context
                 _ = cls.graphql_service.create_context(
-                    chat_id, Constant().BOT_ID, user["userId"], personal_account[0]["accountId"])
+                    chat_id, Constant.BOT_ID.value,
+                    user["userId"], personal_account[0]["accountId"])
 
                 await update.message.reply_text(
-                    BotPrompt.USER_SUCCESSFULLY_REGISTERED.format(
+                    BotPrompt.USER_SUCCESSFULLY_REGISTERED.value.format(
                         user["userName"], personal_account[0]["name"]),
                     parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
                 )
@@ -119,7 +121,7 @@ class UserRegistration:
             logger.error(
                 "Unable to register the user due to the exception: %s", err)
             await update.message.reply_text(
-                BotPrompt.USERNAME_TAKEN,
+                BotPrompt.USERNAME_TAKEN.value,
                 parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
             )
 
@@ -127,7 +129,7 @@ class UserRegistration:
             logger.error(
                 "Unable to register the user due to the exception: %s", err)
             await update.message.reply_text(
-                BotPrompt.ERROR_MESSAGE,
+                BotPrompt.ERROR_MESSAGE.value,
                 parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
             )
 
@@ -139,7 +141,7 @@ class UserRegistration:
         Cancels and ends the conversation
         """
         await update.message.reply_text(
-            BotPrompt.CANCEL_MESSAGE,
+            BotPrompt.CANCEL_MESSAGE.value,
             reply_markup=ReplyKeyboardRemove(),
             parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
         )
@@ -159,19 +161,20 @@ class UserRegistration:
             _ = cls.graphql_service.delete_context(chat_id)
 
             await update.message.reply_text(
-                BotPrompt.LOGOUT_MESSAGE,
+                BotPrompt.LOGOUT_MESSAGE.value,
                 reply_markup=ReplyKeyboardRemove(),
                 parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
             )
         except NoChatContextExistsException as e:
             logger.error(e)
             await update.message.reply_text(
-                BotPrompt.NO_CONTEXT_FOUND, parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
+                BotPrompt.NO_CONTEXT_FOUND.value,
+                parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
             )
         except (InternalServerErrorException,GraphQLQueryException) as e:
             logger.error(e)
             await update.message.reply_text(
-                BotPrompt.ERROR_MESSAGE, parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
+                BotPrompt.ERROR_MESSAGE.value, parse_mode=telegram.constants.ParseMode.MARKDOWN_V2
             )
 
 
