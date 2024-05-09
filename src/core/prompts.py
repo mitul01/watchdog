@@ -92,6 +92,17 @@ class BotPrompt(Enum):
     Username is already taken\. Please try again with some other username\.
     '''
 
+    EXPENSE_ADDED = r'''
+    Expense *{0}* of amount *{1}* was added to the account *{2}*
+    '''
+
+    EXPENSE_SUMMARY = r'''
+    TOTAL EXPENSES \- *{0}*\
+    \
+    Account split \-\
+    {1}
+    '''
+
     NO_CONTEXT_FOUND = r'''
     No user is mapped to the current chat context\. \
     To login with new user, respond with\: \

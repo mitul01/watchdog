@@ -10,6 +10,7 @@ from core.exceptions import (
     NoAccountExistsException,
     UsernameAlreadyExistsException,
 )
+from core.dto import ExpenseSplitInputDTO
 
 WATCHDOG_GRAPHQL_URL = "http://66.175.221.177:30000/graphql"
 
@@ -436,3 +437,68 @@ class GraphQLService:
             raise InternalServerErrorException(err)
 
         return res["deleteAccount"]
+
+    def add_expense(self, account_id: str, amount: float, expense_name: str, paid_by_user_id: str, expense_split: list[ExpenseSplitInputDTO]) -> dict:
+        query = """
+        mutation CreatExpense($account_id: ID, $amount: Float, $name: String, $paid_by_user_id: ID, $expense_split: [ExpenseSplitInput]) {
+            createExpense(expense: {accountId: $account_id, name: $name, amount: $amount, paidByUserId: $paid_by_user_id, expenseSplit: $expense_split}) {
+            name
+            amount
+            }
+        }
+        """
+        variables = {
+            "account_id": account_id,
+            "amount": amount,
+            "name": expense_name,
+            "paid_by_user_id": paid_by_user_id,
+            "expense_split": expense_split
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+
+        if err is not None:
+            raise InternalServerErrorException(err)
+
+        return res["createExpense"]
+
+    def expense_summary(self, user_name: str) -> dict:
+        """
+        Get expense summary for a user
+
+        Args:
+            user_name (str)
+
+        Raises:
+            InternalServerErrorException: InternalServerError
+
+        Returns:
+            dict: user details
+        """
+
+        user = None
+        query = """
+        query GetUsers($filterName: String, $filterValue: String) {
+            users(filter: {fieldName: $filterName, fieldValue: $filterValue}) {
+                totalExpensesPaid {
+                amount
+                name
+                createdAt
+                account {
+                    name
+                    }
+                }
+            }
+        }
+        """
+        variables = {
+            "filterName": "userName",
+            "filterValue": user_name
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+        if len(res["users"]) > 0:
+            user = res["users"][0]
+
+        if err is not None:
+            raise InternalServerErrorException(err)
+
+        return user

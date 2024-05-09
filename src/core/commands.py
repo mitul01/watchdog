@@ -121,6 +121,24 @@ class AccountCommands(ABC):
         Abstract method registered corresponding to the command '/sa <acc-name>'
         """
 
+class ExpenseCommands(ABC):
+    """
+    Interface to maintain Expense Commands
+    """
+    @abstractmethod
+    @command("e")
+    def update_expense(self, *args, **kwargs):
+        """
+        Abstract method registered corresponding to the command /e and /e <exp-name> <amt>
+        """
+
+    @abstractmethod
+    @command("es")
+    def expense_summary(self, *args, **kwargs):
+        """
+        Abstract method registered corresponding to the command /es
+        """
+
 class HelperCommands(ABC):
     """
     Interface to maintain Helper Commands
