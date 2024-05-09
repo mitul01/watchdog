@@ -7,6 +7,8 @@ from pyfiglet import Figlet
 from telegram.ext import Application
 from telegram import Update
 from telegram_bot.handlers.user_registration import UserHandlers
+from telegram_bot.handlers.account import AccountHandlers
+from telegram_bot.handlers.helpers import HelperHandlers
 from telegram_bot.utils.constants import Constant
 from core.logger import Logger
 
@@ -35,6 +37,13 @@ def main() -> None:
         application.add_handler(UserHandlers.login())
         application.add_handler(UserHandlers.cancel())
         application.add_handler(UserHandlers.logout())
+        application.add_handler(AccountHandlers.get_account())
+        application.add_handler(AccountHandlers.new_account())
+        application.add_handler(AccountHandlers.switch_account())
+        application.add_handler(AccountHandlers.list_accounts())
+        application.add_handler(AccountHandlers.delete_account())
+        application.add_handler(HelperHandlers.yes_or_no())
+        application.add_handler(HelperHandlers.help())
         logger.info("[bold italic green]Registered handlers"
                     "successfully.[/bold italic green]", extra={"markup": True})
 

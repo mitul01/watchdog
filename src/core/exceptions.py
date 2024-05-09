@@ -60,3 +60,17 @@ class NoChatContextExistsException(Exception):
         """
         self.message = error
         super().__init__(self.message)
+
+class NoAccountExistsException(Exception):
+    """
+    No account exists custom exception
+    """
+    def __init__(self, error: str) -> None:
+        """
+        Constructor for NoAccountExistsException
+
+        Args:
+            error (str): Custom error message
+        """
+        self.message = error
+        super().__init__(self.message)

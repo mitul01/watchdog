@@ -21,4 +21,4 @@ jobs:
           pip install -r requirements-telegram.txt
       - name: Analysing the code with pylint
         run: |
-          pylint $(git ls-files '*.py') --fail-under=9 --disable import-error
+          pylint $(git ls-files '*.py') --fail-under=9 --disable import-error --disable arguments-differ

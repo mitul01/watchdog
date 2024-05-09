@@ -64,7 +64,7 @@ class UserCommands(ABC):
     @command("watchdog")
     def login(self, *args, **kwargs):
         """
-        Abstract method registered corresponding to the command '/watchdog'
+        Abstract method registered corresponding to the command '/watchdog <username>'
         """
 
     @abstractmethod
@@ -79,4 +79,62 @@ class UserCommands(ABC):
     def logout(self, *args, **kwargs):
         """
         Abstract method registered corresponding to the command '/logout'
+        """
+
+class AccountCommands(ABC):
+    """
+    Interface to maintain Account Commands
+    """
+
+    @abstractmethod
+    @command("a")
+    def get_account(self, *args, **kwargs):
+        """
+        Abstract method registered corresponding to the command '/a'
+        """
+
+    @abstractmethod
+    @command("na")
+    def new_account(self, *args, **kwargs):
+        """
+        Abstract method registered corresponding to the command '/na <acc-name>'
+        """
+
+    @abstractmethod
+    @command("la")
+    def list_accounts(self, *args, **kwargs):
+        """
+        Abstract method registered corresponding to the command '/la'
+        """
+
+    @abstractmethod
+    @command("da")
+    def delete_account(self, *args, **kwargs):
+        """
+        Abstract method registered corresponding to the command '/da <acc-name>'
+        """
+
+    @abstractmethod
+    @command("sa")
+    def switch_account(self, *args, **kwargs):
+        """
+        Abstract method registered corresponding to the command '/sa <acc-name>'
+        """
+
+class HelperCommands(ABC):
+    """
+    Interface to maintain Helper Commands
+    """
+    @abstractmethod
+    @command("yes/no")
+    def yes_or_no(self, *args, **kwargs):
+        """
+        Abstract method registered corresponding to the command inline buttons yes/no
+        """
+
+    @abstractmethod
+    @command("help")
+    def help(self, *args, **kwargs):
+        """
+        Abstract method registered corresponding to the command '/help'
         """

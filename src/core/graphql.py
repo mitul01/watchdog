@@ -7,6 +7,7 @@ from core.exceptions import (
     InternalServerErrorException,
     GraphQLQueryException,
     NoChatContextExistsException,
+    NoAccountExistsException,
     UsernameAlreadyExistsException,
 )
 
@@ -37,13 +38,16 @@ class GraphQLClient:
         request = requests.post(
             self.url, json={"query": query, "variables": variables}, timeout=600)
         err = None
+        res = None
         if request.status_code == 200:
             if "errors" in request.json().keys():
                 err = request.json()["errors"]
+            else:
+                res = request.json()["data"]
         else:
             raise GraphQLQueryException(request.status_code, query)
 
-        return request.json()["data"], err
+        return res,err
 
 
 class GraphQLService:
@@ -141,6 +145,45 @@ class GraphQLService:
             raise InternalServerErrorException(err)
 
         return res["createContext"]
+
+    def update_context(self, chat_id: str, bot_id: str, user_id: str, account_id: str) -> dict:
+        """
+        Update current context
+
+        Args:
+            chat_id (str): Unique id of the chat window
+            bot_id (str): Unique id of the bot which is serving the conversation
+            user_id (str): Unique name of the user
+            account_id (str): Unique id of the account which currently selected
+
+        Raises:
+            InternalServerErrorException: InternalServerError
+
+        Returns:
+            dict: Details of the updated current context
+        """
+
+        query = """
+        mutation UppdateContext($chatIdToUpdate: ID, $chatId: String!, $botId: ID!, $userId: ID!, $accountId: ID!) {
+            updateContext(chatId: $chatIdToUpdate, context: {chatId: $chatId, botId: $botId, userId: $userId, accountId: $accountId}) {
+                chatId
+            }
+        }
+        """
+        variables = {
+            "chatIdToUpdate": chat_id,
+            "chatId": chat_id,
+            "botId": bot_id,
+            "userId": user_id,
+            "accountId": account_id
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+
+        if err is not None:
+            raise InternalServerErrorException(err)
+
+        return res["updateContext"]
+
 
     def delete_context(self, chat_id: str) -> dict:
         """
@@ -287,3 +330,109 @@ class GraphQLService:
             raise InternalServerErrorException(err)
 
         return user
+
+    def create_account(self, user_ids: set[str], acc_name: str) -> dict:
+        """
+        Create new account
+
+        Args:
+            user_id (set(str)): Set of Unique user Ids that are part of the account
+            acc_name (str): Name of the new account
+
+        Raises:
+            InternalServerErrorException: InternalServerError
+
+        Returns:
+            dict: account details of newly created account
+        """
+
+        query = """
+        mutation CreateAccount($user_ids: [ID], $name: String) {
+            createAccount(account: {name: $name, userIds: $user_ids}) {
+            accountId
+            name
+            }
+        }
+        """
+        variables = {
+            "user_ids": list(user_ids),
+            "name": acc_name
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+
+        if err is not None:
+            raise InternalServerErrorException(err)
+
+        return res["createAccount"]
+
+    def get_account(self, acc_name: str) -> dict:
+        """
+        Get Account details
+
+        Args:
+            acc_name (str)
+
+        Raises:
+            InternalServerErrorException: InternalServerError
+
+        Returns:
+            dict: user details
+        """
+
+        account = None
+        query = """
+        query GetAccounts($filterName: String, $filterValue: String) {
+            accounts(filter: {fieldName: $filterName, fieldValue: $filterValue}) {
+                accounts{
+                    accountId
+                    name
+                }
+                userId
+                userName
+            }
+        }
+        """
+        variables = {
+            "filterName": "name",
+            "filterValue": acc_name
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+        if len(res["accounts"]) > 0:
+            account = res["accounts"][0]
+
+        if err is not None:
+            raise InternalServerErrorException(err)
+
+        return account
+
+    def delete_account(self, acc_id: str) -> dict:
+        """
+        Delete context for a chatId
+
+        Args:
+            acc_id (str): Unique id of the account
+
+        Raises:
+            InternalServerErrorException: InternalServerError
+
+        Returns:
+            dict: Status Response for deleted context
+        """
+
+        query = """
+        mutation DeleteAccount($accId: ID) {
+            deleteAccount(accountId: $accId)
+        }
+        """
+        variables = {
+            "accId": acc_id,
+        }
+        res, err = self.graphql_client.make_query(query, variables)
+
+        if err is not None:
+            if err[0]["extensions"]["classification"] == 'NOT_FOUND':
+                raise NoAccountExistsException(err[0]["message"])
+
+            raise InternalServerErrorException(err)
+
+        return res["deleteAccount"]
