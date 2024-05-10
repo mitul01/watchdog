@@ -11,3 +11,4 @@ Python Environment => 3.10.2
 Requirements => requirements-telegram.txt
 
 Run locally => make telegram-bot
+
