@@ -48,7 +48,7 @@ jobs:
           cd packaging
           kctrl package release --version ${{ steps.semantic.outputs.new_release_version }} -y
 
-      - name: Push generated webpage to another repository
+      - name: Push generated package to another repository
         if: steps.semantic.outputs.new_release_published == 'true'
         uses: nkoppel/push-files-to-another-repository@v1.1.3
         env:
@@ -58,7 +58,7 @@ jobs:
           destination-branch: 'main'
           destination-username: 'mitul01'
           destination-repository: 'watchdog-reactor'
-          destination-directory: 'packages/{{ $env.CARVEL_PKG_NAME }}/{${{ steps.semantic.outputs.new_release_version }}'
+          destination-directory: 'packages/${{ env.CARVEL_PKG_NAME }}/${{ steps.semantic.outputs.new_release_version }}'
           commit-username: 'devops-bot'
           commit-email: 'devops-bot@users.noreply.github.com'
           commit-message: 'chore(publish-package): ${{env.CARVEL_PKG_NAME}}.${{ steps.semantic.outputs.new_release_version }}'
