@@ -1,3 +1,10 @@
+## [1.0.9](https://github.com/mitul01/watchdogs/compare/v1.0.8...v1.0.9) (2024-05-10)
+
+
+### Bug Fixes
+
+* update ci.yml ([c2edb73](https://github.com/mitul01/watchdogs/commit/c2edb73a0de0d3dd5fcb190014b2518f861b0e99))
+
 ## [1.0.8](https://github.com/mitul01/watchdogs/compare/v1.0.7...v1.0.8) (2024-05-10)
 
 
