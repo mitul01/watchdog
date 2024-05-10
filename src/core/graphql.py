@@ -1,6 +1,7 @@
 """
 Core GraphQL implementation to query watchdog backend service
 """
+import os
 import requests
 from core.logger import Logger
 from core.exceptions import (
@@ -12,7 +13,7 @@ from core.exceptions import (
 )
 from core.dto import ExpenseSplitInputDTO
 
-WATCHDOG_GRAPHQL_URL = "http://66.175.221.177:30000/graphql"
+WATCHDOG_GRAPHQL_URL = os.environ.get('WATCHDOG_GRAPHQL_URL', 'http://localhost:8080/graphql')
 
 
 class GraphQLClient:
