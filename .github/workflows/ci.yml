@@ -45,6 +45,7 @@ jobs:
       - name: Release New Package
         if: steps.semantic.outputs.new_release_published == 'true'
         run: |
+          cd packaging
           kctrl package release --version ${{ steps.semantic.outputs.new_release_version }} -y
 
       - name: Push generated webpage to another repository
@@ -53,7 +54,7 @@ jobs:
         env:
           API_TOKEN_GITHUB: ${{ secrets.PAT }}
         with:
-          source-files: 'carvel-artifacts/packages/{{ $env.CARVEL_PKG_NAME }}'
+          source-files: 'packaging/carvel-artifacts/packages/{{ $env.CARVEL_PKG_NAME }}'
           destination-branch: 'main'
           destination-username: 'mitul01'
           destination-repository: 'watchdog-reactor'
