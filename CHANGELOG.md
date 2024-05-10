@@ -1,0 +1,8 @@
+# 1.0.0 (2024-05-10)
+
+
+### Features
+
+* add carvel packaging ([#14](https://github.com/mitul01/watchdogs/issues/14)) ([39e4caa](https://github.com/mitul01/watchdogs/commit/39e4caa9e3d422f56fd9d82489eb5218189f32df))
+* added account related commands and handlers ([#11](https://github.com/mitul01/watchdogs/issues/11)) ([766ac7a](https://github.com/mitul01/watchdogs/commit/766ac7a9923f74ccfb11eeec62bae33f1eae14d1))
+* added expense commands ([#12](https://github.com/mitul01/watchdogs/issues/12)) ([f36abbb](https://github.com/mitul01/watchdogs/commit/f36abbb0f148ab611cc43fbf6fbe2f7d3833f265))
