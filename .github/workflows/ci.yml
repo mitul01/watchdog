@@ -7,6 +7,7 @@ on:
 
 env:
   CARVEL_PKG_NAME: "watchdog-bots.local.com"
+  REACTOR_REPO: mitul01/watchdog-reactor
 
 jobs:
   ci:
@@ -50,17 +51,17 @@ jobs:
 
       - name: Push generated package to another repository
         if: steps.semantic.outputs.new_release_published == 'true'
-        uses: nkoppel/push-files-to-another-repository@v1.1.3
-        env:
-          API_TOKEN_GITHUB: ${{ secrets.PAT }}
-        with:
-          source-files: 'packaging/carvel-artifacts/packages/{{ $env.CARVEL_PKG_NAME }}'
-          destination-branch: 'main'
-          destination-username: 'mitul01'
-          destination-repository: 'watchdog-reactor'
-          destination-directory: 'packages/${{ env.CARVEL_PKG_NAME }}/${{ steps.semantic.outputs.new_release_version }}'
-          commit-username: 'devops-bot'
-          commit-email: 'devops-bot@users.noreply.github.com'
-          commit-message: 'chore(publish-package): ${{env.CARVEL_PKG_NAME}}.${{ steps.semantic.outputs.new_release_version }}'
+        shell: bash
+        run: |
+          git config --global user.name 'DevOpsBot'
+          git config --global user.email 'devops-bot@users.noreply.github.com'
+          git clone https://x-access-token:${{ secrets.PAT }}@github.com/${{ env.REACTOR_REPO }}
+          git remote set-url origin https://x-access-token:${{ secrets.PAT }}@github.com/${{ env.REACTOR_REPO }}
+          mkdir watchdog-reactor/packages/${{ env.CARVEL_PKG_NAME }}/${{ steps.semantic.outputs.new_release_version }}
+          cp -r packaging/carvel-artifacts/${{ env.CARVEL_PKG_NAME }} watchdog-reactor/packages/${{ env.CARVEL_PKG_NAME }}/${{ steps.semantic.outputs.new_release_version }}
+          cd watchdog-reactor
+          git add .
+          git commit -m "chore(publish-package): ${{ env.CARVEL_PKG_NAME }}:${{ steps.semantic.outputs.new_release_version }}"
+          git push origin
 
 
