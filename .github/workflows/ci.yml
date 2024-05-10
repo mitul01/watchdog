@@ -58,7 +58,7 @@ jobs:
           git clone https://x-access-token:${{ secrets.PAT }}@github.com/${{ env.REACTOR_REPO }}
           git remote set-url origin https://x-access-token:${{ secrets.PAT }}@github.com/${{ env.REACTOR_REPO }}
           mkdir watchdog-reactor/packages/${{ env.CARVEL_PKG_NAME }}/${{ steps.semantic.outputs.new_release_version }}
-          cp -r packaging/carvel-artifacts/packages/${{ env.CARVEL_PKG_NAME }} watchdog-reactor/packages/${{ env.CARVEL_PKG_NAME }}/${{ steps.semantic.outputs.new_release_version }}
+          cp -r packaging/carvel-artifacts/packages/${{ env.CARVEL_PKG_NAME }}/ watchdog-reactor/packages/${{ env.CARVEL_PKG_NAME }}/${{ steps.semantic.outputs.new_release_version }}
           cd watchdog-reactor
           git add .
           git commit -m "chore(publish-package): ${{ env.CARVEL_PKG_NAME }}:${{ steps.semantic.outputs.new_release_version }}"
