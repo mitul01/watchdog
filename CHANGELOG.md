@@ -1,3 +1,10 @@
+## [1.0.1](https://github.com/mitul01/watchdogs/compare/v1.0.0...v1.0.1) (2024-05-10)
+
+
+### Bug Fixes
+
+* dummy commit to release new version ([8a6137f](https://github.com/mitul01/watchdogs/commit/8a6137f31b2d711022ac41930e53c5a5e5b173ff))
+
 # 1.0.0 (2024-05-10)
 
 
