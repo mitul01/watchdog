@@ -1,3 +1,10 @@
+## [1.0.3](https://github.com/mitul01/watchdogs/compare/v1.0.2...v1.0.3) (2024-05-10)
+
+
+### Bug Fixes
+
+* update release.rc ([cb6e505](https://github.com/mitul01/watchdogs/commit/cb6e505c269d7b0bc95a88daa10987491ce24f83))
+
 ## [1.0.2](https://github.com/mitul01/watchdogs/compare/v1.0.1...v1.0.2) (2024-05-10)
 
 
