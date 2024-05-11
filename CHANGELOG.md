@@ -1,3 +1,10 @@
+## [1.0.2](https://github.com/mitul01/watchdogs/compare/v1.0.1...v1.0.2) (2024-05-11)
+
+
+### Bug Fixes
+
+* include packaging ci in release process ([8002e2e](https://github.com/mitul01/watchdogs/commit/8002e2e16e01fc6919cddd8a480b546b39db9633))
+
 ## [1.0.1](https://github.com/mitul01/watchdogs/compare/v1.0.0...v1.0.1) (2024-05-11)
 
 
