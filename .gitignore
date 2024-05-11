@@ -94,3 +94,7 @@ ENV/
 */.idea/*
 .vscode/*
 */.vcsode/*
+
+# OS
+*/.DS_Store
+.DS_Store
