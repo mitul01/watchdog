@@ -1,3 +1,10 @@
+## [1.0.1](https://github.com/mitul01/watchdogs/compare/v1.0.0...v1.0.1) (2024-05-11)
+
+
+### Bug Fixes
+
+* update changelog.md ([3e102a2](https://github.com/mitul01/watchdogs/commit/3e102a2d38d2caeaef726da967f8df5169cdeee4))
+
 # 1.0.0 (2024-05-10)
 
 
