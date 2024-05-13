@@ -1,3 +1,10 @@
+## [1.0.3](https://github.com/mitul01/watchdogs/compare/v1.0.2...v1.0.3) (2024-05-13)
+
+
+### Bug Fixes
+
+* update k8s manifest ([62e5d1e](https://github.com/mitul01/watchdogs/commit/62e5d1ef84d52004c42a0d2d1a34ea647baf4edb))
+
 ## [1.0.2](https://github.com/mitul01/watchdogs/compare/v1.0.1...v1.0.2) (2024-05-11)
 
 
