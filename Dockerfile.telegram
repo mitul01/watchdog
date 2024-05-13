@@ -26,9 +26,9 @@ COPY --from=builder-image /home/myuser/venv /home/myuser/venv
 
 USER myuser
 RUN mkdir /home/myuser/code
-WORKDIR /home/myuser/code
-COPY src/core .
-COPY src/telegram_bot .
+COPY src/core /home/myuser/code/src/core
+COPY src/telegram_bot /home/myuser/code/src/telegram_bot
+WORKDIR /home/myuser/code/src
 
 # make sure all messages always reach console
 ENV PYTHONUNBUFFERED=1
@@ -37,5 +37,5 @@ ENV PYTHONUNBUFFERED=1
 ENV VIRTUAL_ENV=/home/myuser/venv
 ENV PATH="/home/myuser/venv/bin:$PATH"
 
-CMD ["cd src && python -m telegram_bot"]
+CMD [ "python3", "-m" , "telegram_bot" ]
 
