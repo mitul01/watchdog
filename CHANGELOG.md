@@ -1,3 +1,10 @@
+## [1.0.4](https://github.com/mitul01/watchdogs/compare/v1.0.3...v1.0.4) (2024-05-13)
+
+
+### Bug Fixes
+
+* update dockerfile ([5fb572f](https://github.com/mitul01/watchdogs/commit/5fb572f41da6657c3583242202aebc64425c2a2d))
+
 ## [1.0.3](https://github.com/mitul01/watchdogs/compare/v1.0.2...v1.0.3) (2024-05-13)
 
 
