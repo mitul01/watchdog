@@ -40,7 +40,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: #@ data.values.telegram.secretName
-                  key: graphqlURL
+                  key: graphqlUrl
 ---
 apiVersion: v1
 kind: Secret
