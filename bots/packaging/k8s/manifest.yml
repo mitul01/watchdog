@@ -1,0 +1,53 @@
+#@ load("@ytt:data", "data")
+#@ load("@ytt:base64", "base64")
+
+#@ def labels():
+app.kubernetes.io/version: #@ data.values.label.version
+app.kubernetes.io/component: #@ data.values.label.component
+app.kubernetes.io/part-of: #@ data.values.label.partOf
+app.kubernetes.io/managed-by: #@ data.values.label.managedBy
+#@ end
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: #@ data.values.telegram.name
+  namespace: #@ data.values.namespace
+  annotations:
+    reloader.stakater.com/auto: "true"
+spec:
+  selector:
+    matchLabels: #@ labels()
+  replicas: #@ data.values.telegram.replicas
+  template:
+    metadata:
+      labels: #@ labels()
+    spec:
+      imagePullSecrets:
+      - name: watchdog-graphql-fetch-0
+      containers:
+        - name: #@ data.values.telegram.name
+          image: #@ data.values.telegram.image
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: #@ data.values.telegram.secretName
+                  key: botToken
+            - name: WATCHDOG_GRAPHQL_URL
+              valueFrom:
+                secretKeyRef:
+                  name: #@ data.values.telegram.secretName
+                  key: graphqlUrl
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: #@ data.values.telegram.secretName
+  namespace: #@ data.values.namespace
+type: Opaque
+data:
+  botToken: #@ base64.encode(data.values.telegram.env.botToken)
+  graphqlUrl: #@ base64.encode(data.values.telegram.env.graphqlUrl)

@@ -1,0 +1,18 @@
+#@data/values-schema
+---
+namespace: watchdog
+telegram:
+  name: watchdog-telegram-bot
+  image: watchdog-telegram-bot
+  replicas: 1
+  secretName: telegram-service-secret
+  env:
+    botToken: ""
+    graphqlUrl: "http://66.175.221.177:30000/graphql"
+
+label:
+  version: 1.0.0
+  component: python-bots
+  partOf: watchdog-bots
+  managedBy: kapp-controller
+

@@ -1,0 +1,12 @@
+---
+apiVersion: kbld.k14s.io/v1alpha1
+kind: Config
+sources:
+- image: watchdog-telegram-bot
+  path: ../
+  docker:
+    build:
+      file: Dockerfile.telegram
+destinations:
+- image: watchdog-telegram-bot
+  newImage: ghcr.io/mitul01/watchdog-telegram-bot

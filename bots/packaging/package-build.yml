@@ -1,0 +1,28 @@
+apiVersion: kctrl.carvel.dev/v1alpha1
+kind: PackageBuild
+metadata:
+  creationTimestamp: null
+  name: watchdog-bots.local.com
+spec:
+  release:
+  - resource: {}
+  template:
+    spec:
+      app:
+        spec:
+          deploy:
+          - kapp: {}
+          template:
+          - ytt:
+              paths:
+              - k8s
+          - kbld:
+              paths:
+              - kbld-config.yml
+              - k8s
+      export:
+      - imgpkgBundle:
+          image: ghcr.io/mitul01/watchdog-bots.local.com
+          useKbldImagesLock: true
+        includePaths:
+        - k8s
