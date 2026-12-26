@@ -1,0 +1,4 @@
+version: 1.0.0-1715680225
+packages:
+  watchdog-graphql.local.com: 1.0.2
+  watchdog-bots.local.com: 1.0.4

@@ -1,0 +1,19 @@
+name: Lint bots
+on:
+  pull_request:
+    paths: ['bots/**']
+jobs:
+  pylint:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: |
+          python -m pip install --upgrade pip
+          pip install pylint -r requirements-telegram.txt
+          pylint $(git ls-files '*.py') --fail-under=9 --disable import-error --disable arguments-differ

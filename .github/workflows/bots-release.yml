@@ -1,0 +1,53 @@
+name: Release bots
+
+on:
+  push:
+    branches: [main]
+    paths: ['bots/**']
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - name: Install Carvel
+        run: wget -O- https://carvel.dev/install.sh | sudo bash
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: mitul01
+          password: ${{ secrets.PAT }}
+      - name: Semantic release
+        id: semantic
+        uses: cycjimmy/semantic-release-action@v4
+        with:
+          working_directory: ./bots
+          extra_plugins: |
+            @semantic-release/changelog
+            @semantic-release/exec
+            @semantic-release/git
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT }}
+      - name: Add package to reactor
+        if: steps.semantic.outputs.new_release_published == 'true'
+        env:
+          PAT: ${{ secrets.PAT }}
+          VERSION: ${{ steps.semantic.outputs.new_release_version }}
+        run: |
+          git config --global user.name 'DevOpsBot'
+          git config --global user.email 'devops-bot@users.noreply.github.com'
+          git clone "https://x-access-token:${PAT}@github.com/${GITHUB_REPOSITORY}" "$RUNNER_TEMP/repo"
+          dest="$RUNNER_TEMP/repo/reactor/packages/watchdog-bots.local.com/$VERSION"
+          mkdir -p "$dest"
+          cp -r bots/packaging/carvel-artifacts/packages/watchdog-bots.local.com/. "$dest/"
+          cd "$RUNNER_TEMP/repo"
+          git add reactor
+          git commit -m "chore(publish-package): watchdog-bots.local.com:$VERSION"
+          git pull --rebase && git push

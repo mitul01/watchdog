@@ -1,4 +1,4 @@
-{
+{ "tagFormat": "bots-v${version}",
     "branches": [
         "main"
     ],

@@ -1,0 +1,43 @@
+name: Promote packages
+on:
+  push:
+    branches: [main]
+    paths: ['reactor/packages/**']
+  workflow_dispatch:
+concurrency: promote
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Carvel
+        run: wget -O- https://carvel.dev/install.sh | sudo bash
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.PAT }}
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: mitul01
+          password: ${{ secrets.PAT }}
+      - name: Build package repository release
+        working-directory: reactor
+        run: |
+          version="1.0.0-$(date +%s)"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          args=""
+          for dir in packages/*/; do
+            pkg=$(basename "$dir")
+            ver=$(find "$dir" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort -V | tail -1)
+            yq e -i ".packages.\"$pkg\" = \"$ver\"" requirements.yml
+            args="$args -p $pkg:$ver"
+          done
+          yq e -i ".version=\"$version\"" requirements.yml
+          bash release.sh $args -v "$version"
+      - name: Commit release
+        run: |
+          git config user.name 'DevOpsBot'
+          git config user.email 'devops-bot@users.noreply.github.com'
+          git add reactor/releases reactor/requirements.yml
+          git commit -m "chore(release): watchdog-repo.local.com:$VERSION"
+          git pull --rebase --autostash && git push
